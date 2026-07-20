@@ -194,4 +194,4 @@ All configuration is via environment variables or `.env`. Key variables:
 
 ## 🤝 Tech Stack
 
-Python 3.12 · FastAPI · SQLAlchemy 2.0 · PostgreSQL · OpenSearch · Redis · Celery · RabbitMQ · HTTPX · Playwright · BeautifulSoup4 · OpenAI · Pydantic v2 · Prometheus · Grafana · OpenTelemetry · Alembic · Docker · Kubernetes
+Python 3.12 · FastAPI · SQLAlchemy 2.0 · PostgreSQL · OpenSearch · Redis · Celery · RabbitMQ · HTTPX · Playwright · BeautifulSoup4 · OpenAI · Pydantic v2 · Prometheus · Grafana · OpenTelemetry · Alembic · Docker · Kubernetes# search-engine
