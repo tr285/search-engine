@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-engine-worker
+  namespace: search-engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: search-engine-worker
+  template:
+    metadata:
+      labels:
+        app: search-engine-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: worker
+          image: search-engine-api:latest
+          command:
+            - celery
+            - -A
+            - app.workers.worker
+            - worker
+            - --loglevel=info
+            - --queues=crawl,index,embedding,analytics,cleanup,default
+            - --concurrency=4
+            - --max-tasks-per-child=200
+          envFrom:
+            - secretRef:
+                name: search-engine-secrets
+            - configMapRef:
+                name: search-engine-config
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "2Gi"
+          livenessProbe:
+            exec:
+              command:
+                - celery
+                - -A
+                - app.workers.worker
+                - inspect
+                - ping
+                - -d
+                - celery@$HOSTNAME
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 30
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-engine-beat
+  namespace: search-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: search-engine-beat
+  template:
+    metadata:
+      labels:
+        app: search-engine-beat
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: beat
+          image: search-engine-api:latest
+          command:
+            - celery
+            - -A
+            - app.workers.beat
+            - beat
+            - --loglevel=info
+            - --schedule
+            - /tmp/celerybeat-schedule
+          envFrom:
+            - secretRef:
+                name: search-engine-secrets
+            - configMapRef:
+                name: search-engine-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

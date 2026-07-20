@@ -1,0 +1,200 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: search_api
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql://search_user:search_pass@postgres:5432/search_engine
+      REDIS_URL: redis://redis:6379/0
+      OPENSEARCH_URL: http://opensearch:9200
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+
+    volumes:
+      - .:/app
+
+    restart: unless-stopped
+
+    networks:
+      - search_net
+
+  postgres:
+    image: postgres:16-alpine
+
+    container_name: search_postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: search_engine
+      POSTGRES_USER: search_user
+      POSTGRES_PASSWORD: search_pass
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U search_user -d search_engine" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - search_net
+
+  redis:
+    image: redis:7-alpine
+
+    container_name: search_redis
+
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - search_net
+
+  opensearch:
+    image: opensearchproject/opensearch:2.14.0
+
+    container_name: search_opensearch
+
+    restart: unless-stopped
+
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fs http://localhost:9200 >/dev/null || exit 1" ]
+      interval: 20s
+      timeout: 10s
+      retries: 20
+
+    networks:
+      - search_net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: search_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: search_user
+      RABBITMQ_DEFAULT_PASS: search_pass
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - search_net
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: search_celery_worker
+    command: celery -A app.core.celery_app worker -l info -c 4
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://search_user:search_pass@postgres:5432/search_engine
+      REDIS_URL: redis://redis:6379/0
+      OPENSEARCH_URL: http://opensearch:9200
+      CELERY_BROKER_URL: amqp://search_user:search_pass@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    networks:
+      - search_net
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: search_celery_beat
+    command: celery -A app.core.celery_app beat -l info
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://search_user:search_pass@postgres:5432/search_engine
+      REDIS_URL: redis://redis:6379/0
+      OPENSEARCH_URL: http://opensearch:9200
+      CELERY_BROKER_URL: amqp://search_user:search_pass@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    networks:
+      - search_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  opensearch_data:
+
+networks:
+  search_net:
+    driver: bridge

@@ -1,0 +1,163 @@
+# ==========================================
+# FastAPI & ASGI
+# ==========================================
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+starlette
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+annotated-types>=0.7.0
+annotated-doc>=0.0.4
+typing-inspection>=0.4.2
+typing_extensions>=4.12.2
+anyio>=4.0
+sniffio>=1.3
+h11>=0.16
+httptools
+watchfiles
+websockets
+orjson
+
+# ==========================================
+# Database (Firebase)
+# ==========================================
+firebase-admin>=6.5.0
+
+# ==========================================
+# Authentication & Security
+# ==========================================
+python-jose[cryptography]>=3.3
+passlib[bcrypt]>=1.7
+bcrypt
+cryptography
+python-multipart
+rsa
+ecdsa
+pyOpenSSL
+service-identity
+
+# ==========================================
+# Environment
+# ==========================================
+python-dotenv
+PyYAML
+
+# ==========================================
+# HTTP
+# ==========================================
+requests
+httpx
+httpcore
+urllib3
+certifi
+charset-normalizer
+idna
+
+# ==========================================
+# Crawling
+# ==========================================
+Scrapy>=2.11
+beautifulsoup4
+soupsieve
+lxml
+parsel
+cssselect
+Protego
+queuelib
+w3lib
+itemadapter
+itemloaders
+jmespath
+PyDispatcher
+Twisted
+Automat
+attrs
+constantly
+hyperlink
+Incremental
+zope.interface
+requests-file
+fake-useragent
+tldextract
+validators
+tenacity
+playwright
+
+# ==========================================
+# Search Engine
+# ==========================================
+opensearch-py>=3.0
+opensearch-protobufs
+
+# ==========================================
+# Redis & Queue
+# ==========================================
+redis
+celery
+kombu
+amqp
+billiard
+vine
+click
+click-didyoumean
+click-plugins
+click-repl
+prompt_toolkit
+
+# ==========================================
+# File Handling
+# ==========================================
+aiofiles
+filelock
+
+# ==========================================
+# Data Processing
+# ==========================================
+numpy
+pandas
+networkx
+python-dateutil
+tzdata
+tzlocal
+tqdm
+
+# ========================================
+# ========================================
+# Monitoring
+# ==========================================
+loguru
+prometheus-client
+opentelemetry-api
+opentelemetry-sdk
+
+# ==========================================
+# Utilities
+# ==========================================
+packaging
+wheel
+setuptools
+six
+MarkupSafe
+defusedxml
+Events
+grpcio
+
+# ==========================================
+# Testing
+# ==========================================
+pytest
+pytest-asyncio
+pytest-cov
+pluggy
+Pygments
+iniconfig
+
+# ==========================================
+# Development
+# ==========================================
+black
+isort
+flake8
+mypy
+pre-commit
+email-validator>=2.2.0

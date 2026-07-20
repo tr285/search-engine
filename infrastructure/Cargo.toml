@@ -1,0 +1,12 @@
+[package]
+name = "infrastructure"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine-core = { path = "../engine-core" }
+serde.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+log.workspace = true

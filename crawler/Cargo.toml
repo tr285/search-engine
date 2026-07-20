@@ -1,0 +1,16 @@
+[package]
+name = "crawler"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine-core = { path = "../engine-core" }
+tokio = { workspace = true, features = ["full"] }
+reqwest = "0.12"
+scraper = "0.19"
+url = "2.5"
+serde.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+log.workspace = true

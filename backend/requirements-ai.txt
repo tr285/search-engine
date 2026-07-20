@@ -1,0 +1,7 @@
+# AI Search
+# ==========================================
+sentence-transformers
+transformers
+torch
+accelerate
+tokenizers

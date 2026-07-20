@@ -1,0 +1,14 @@
+[package]
+name = "indexer"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine-core = { path = "../engine-core" }
+engine-query = { path = "../engine-query" }
+serde.workspace = true
+bincode.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+log.workspace = true
